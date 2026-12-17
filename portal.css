@@ -29,7 +29,8 @@ code { font-size: .92em; overflow-wrap: anywhere; }
     min-height: 96px; display: flex; align-items: center;
     justify-content: space-between; gap: 24px; border-bottom: 1px solid #ebebeb;
 }
-.site-name { font-size: 16px; font-weight: 700; letter-spacing: -.04em; }
+.site-name { display: flex; align-items: center; font-size: 16px; font-weight: 700; letter-spacing: -.04em; }
+.site-name img { width: 40px; height: 40px; margin-right: 10px; }
 .site-context { margin-left: 14px; color: #5c5c5c; font-size: 13px; font-weight: 400; }
 .site-nav { display: flex; flex-wrap: wrap; gap: 12px 26px; font-size: 14px; color: #5c5c5c; }
 .site-nav a { text-decoration: none; padding-block: 8px; }
