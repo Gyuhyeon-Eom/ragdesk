@@ -19,60 +19,56 @@
 <main id="main" tabindex="-1">
 <section class="hero" aria-labelledby="hero-title">
 <p class="eyebrow">내 문서를 읽는, 나의 작업 공간</p>
-<h1 id="hero-title">문서 색인은 내 PC에.<br>모델은 맥 미니에.</h1>
-<p class="hero-intro">공개 베타에서는 설치나 VPN 없이 회의록에 질문할 수 있습니다. 예제나 민감하지 않은 테스트 문서만 사용하세요. 동의한 문서 내용과 질문은 Cloudflare를 거쳐 맥 미니에서 처리됩니다.</p>
-<div class="hero-actions"><a class="primary-action" href="https://binary-fitted-contents-determination.trycloudflare.com/" rel="noreferrer">브라우저에서 바로 체험</a><a href="#apps">PC 앱 다운로드</a></div>
-<p class="hero-note">공개 체험 종료: 2026-12-20 15:00 KST. 사내망·사설 VPN 연결은 별도로 유지됩니다.</p>
+<h1 id="hero-title">모델만 내려받고,<br>내 문서는 내 PC에.</h1>
+<p class="hero-intro">설치형 Ragdesk는 첫 실행 때 맥 미니에서 모델을 받습니다. 폴더를 한 번 선택하면 검색부터 답변까지 이 PC에서 처리합니다. 파일 업로드, VPN, 로그인, Ollama 설치가 필요 없습니다.</p>
+<div class="hero-actions"><a class="primary-action" href="#apps">설치형 앱 다운로드</a><a href="#setup">첫 실행 안내</a></div>
+<p class="hero-note">최초 모델 다운로드 약 1.12 GB · 이후 오프라인 사용 가능</p>
 </section>
 <dl class="architecture" aria-label="앱의 역할">
 <div><dt>사용자 PC · 문서와 대화</dt><dd>폴더 선택, 로컬 색인, 원문 확인</dd></div>
-<div><dt>맥 미니 · 모델 실행</dt><dd>동의한 문서 본문과 질문을 받아 처리</dd></div>
+<div><dt>맥 미니 · 모델 파일 배포</dt><dd>앱에 모델을 전달하며 사용자 문서와 질문을 받지 않습니다.</dd></div>
 </dl>
 <section id="downloads" class="section" aria-labelledby="downloads-title">
 <div class="section-heading"><h2 id="downloads-title">역할에 맞게 받으세요</h2><p>현재 배포 파일이 있는 운영체제만 표시합니다.</p></div>
 <div class="download-grid">
 <article id="apps" class="download-card" aria-labelledby="apps-title">
 <p class="card-kind">문서를 사용하는 분</p><h3 id="apps-title">사용자 앱</h3>
-<p class="card-description">앱으로 체험하려면 4.6 이상의 ‘인터넷 베타’를 선택하세요. VPN이나 연결 파일 없이 테스트할 수 있습니다. 업무 문서는 기존 사내망·회사 Tailscale 경로를 사용하세요.</p>
-<ul class="artifact-list"><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.6/local-rag-windows-x64.zip"><span><span class="artifact-name">사용자 앱 · Windows x64</span><span class="artifact-meta">ZIP · 22.9 MiB</span></span><span class="artifact-action">다운로드</span></a></li><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.6/local-rag-macos-arm64.zip"><span><span class="artifact-name">사용자 앱 · Mac (Apple Silicon)</span><span class="artifact-meta">ZIP · 22.9 MiB</span></span><span class="artifact-action">다운로드</span></a></li><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.6/local-rag-macos-x86_64.zip"><span><span class="artifact-name">사용자 앱 · Mac (Intel)</span><span class="artifact-meta">ZIP · 22.6 MiB</span></span><span class="artifact-action">다운로드</span></a></li></ul>
+<p class="card-description">문서가 있는 Mac(macOS 13.3 이상, Intel은 AVX2/FMA/F16C 필요) 또는 Windows 10/11 x64에 맞는 앱을 받으세요. ZIP을 모두 푼 뒤 실행하세요. Windows에서 런타임 DLL이 없다고 나오면 Microsoft의 <a href="https://aka.ms/vc14/vc_redist.x64.exe" rel="noreferrer">Visual C++ v14 x64 재배포 패키지</a>가 필요합니다.</p>
+<ul class="artifact-list"><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.7/local-rag-windows-x64.zip"><span><span class="artifact-name">사용자 앱 · Windows x64</span><span class="artifact-meta">ZIP · 41.8 MiB</span></span><span class="artifact-action">다운로드</span></a></li><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.7/local-rag-macos-arm64.zip"><span><span class="artifact-name">사용자 앱 · Mac (Apple Silicon)</span><span class="artifact-meta">ZIP · 35.1 MiB</span></span><span class="artifact-action">다운로드</span></a></li><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.7/local-rag-macos-x86_64.zip"><span><span class="artifact-name">사용자 앱 · Mac (Intel)</span><span class="artifact-meta">ZIP · 34.2 MiB</span></span><span class="artifact-action">다운로드</span></a></li></ul>
 </article>
 <article id="model-host" class="download-card" aria-labelledby="host-title">
-<p class="card-kind">모델을 운영하는 관리자</p><h3 id="host-title">모델 서버 앱</h3>
-<p class="card-description">지정된 맥 미니에서 모델을 준비하고, 베타 자동 승인을 켜거나 끄고, 등록된 기기의 권한을 회수합니다.</p>
-<ul class="artifact-list"><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.6/rag-server-macos-arm64.zip"><span><span class="artifact-name">모델 서버 · Mac mini (Apple Silicon)</span><span class="artifact-meta">ZIP · 22.8 MiB</span></span><span class="artifact-action">다운로드</span></a></li><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.6/rag-server-macos-x86_64.zip"><span><span class="artifact-name">모델 서버 · Mac mini (Intel)</span><span class="artifact-meta">ZIP · 22.4 MiB</span></span><span class="artifact-action">다운로드</span></a></li></ul>
+<p class="card-kind">기존 원격 서비스 운영자 전용</p><h3 id="host-title">기존 모델 서버 관리 앱</h3>
+<p class="card-description">이전 버전의 원격 추론을 관리하는 별도 도구입니다. 4.7 사용자 PC에는 설치하지 마세요.</p>
+<ul class="artifact-list"><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.7/rag-server-macos-arm64.zip"><span><span class="artifact-name">모델 서버 · Mac mini (Apple Silicon)</span><span class="artifact-meta">ZIP · 22.8 MiB</span></span><span class="artifact-action">다운로드</span></a></li><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.7/rag-server-macos-x86_64.zip"><span><span class="artifact-name">모델 서버 · Mac mini (Intel)</span><span class="artifact-meta">ZIP · 22.4 MiB</span></span><span class="artifact-action">다운로드</span></a></li></ul>
 </article>
 </div>
 <div class="distribution-note"><span class="note-label">설치 전 확인</span><p>ZIP은 전부 압축 해제한 후 실행하세요. 배포자 인증서로 서명하지 않은 내부 배포본입니다. 조직의 설치 정책을 따르세요.</p></div>
 </section>
 <section id="setup" class="section setup" aria-labelledby="setup-title">
-<div class="section-heading"><h2 id="setup-title">처음 연결하는 순서</h2><p>관리자가 서버를 준비한 뒤 사용자 앱을 연결하세요.</p></div>
+<div class="section-heading"><h2 id="setup-title">앱을 처음 실행할 때</h2><p>처음 모델을 받는 동안만 인터넷 연결이 필요합니다.</p></div>
 <div class="setup-grid">
 <article class="setup-guide" aria-labelledby="user-setup-title">
 <h3 id="user-setup-title">사용자 · 문서와 채팅하기</h3>
 <ol class="steps">
-<li><strong>테스트 또는 회사 연결 선택</strong><p>공개 체험은 브라우저에서 바로 열거나 사용자 앱의 ‘인터넷 베타’를 선택하세요. 회사 전용 연결은 사내망 또는 승인된 <a href="https://tailscale.com/download" rel="noreferrer">Tailscale</a>을 사용합니다.</p></li>
-<li><strong>읽을 폴더 확인과 동의</strong><p>예제나 내 문서 폴더를 선택하세요. 앱이 표시하는 문서 범위와 모델 서버 주소를 확인하고 허용하면 색인을 만듭니다.</p></li>
+<li><strong>모델 자동 다운로드</strong><p>맥 미니에서 Qwen2.5-1.5B-Instruct 모델 파일을 받고 SHA-256으로 검증합니다. 다음 실행에서는 저장한 모델을 그대로 사용합니다.</p></li>
+<li><strong>내 폴더 한 번 선택</strong><p>파일을 하나씩 올리지 마세요. 접근을 허용한 폴더 안의 지원 문서를 PC에서만 읽고 색인합니다. 문서를 추가하거나 변경했다면 앱에서 새로고침하세요.</p></li>
 <li><strong>질문하고 원문 확인</strong><p>“문서 정리해줘” 또는 “파란별 시제품 회의가 몇 시였더라?”라고 물어보세요. “그럼 장소는?”처럼 이어서 질문할 수 있습니다. 답변 아래에서 파일과 원문을 확인하고, 문서가 여러 개라면 채팅에서 요약할 문서를 선택하세요.</p></li>
 </ol>
 <p class="setup-detail">TXT·Markdown을 지원합니다. 텍스트 PDF는 사용자 PC에 <code>pdftotext</code>가 필요합니다. 대화 내역은 저장하지 않습니다.</p>
 </article>
 <article class="setup-guide" aria-labelledby="admin-setup-title">
-<h3 id="admin-setup-title">관리자 · 모델 서버 준비하기</h3>
-<ol class="steps">
-<li><strong>맥 미니에 모델 준비</strong><p>맥 미니에서만 <a href="https://ollama.com/download" rel="noreferrer">Ollama</a>를 설치·실행하세요. RAG Model Server에서 ‘모델 준비’를 진행합니다. 두 모델은 약 9.3 GB이며, 폐쇄망이면 사전에 반입하세요.</p></li>
-<li><strong>서버 상태 확인</strong><p>지정된 맥 미니와 모델 서비스가 실행 중이어야 합니다. 이미 백그라운드에서 실행 중이면 서버를 다시 시작할 필요가 없습니다.</p></li>
-<li><strong>외부 베타 사용자 관리</strong><p>외부 사용자는 회사 Tailscale에 초대하고, 해당 기기가 맥 미니의 TCP 8843에 접근할 수 있도록 허용하세요. 베타 자동 승인 중에는 이 경로 또는 사내망으로 연결한 새 기기도 별도 Ragdesk 승인 없이 등록됩니다.</p></li>
-</ol>
-<p class="setup-detail">공유기 포트 포워딩은 필요 없습니다. Tailscale Funnel을 켜거나 Ollama 포트 <code>11434</code>를 인터넷에 공개하지 마세요.</p>
+<h3 id="admin-setup-title">실행 환경과 별도 웹 체험</h3>
+<p class="setup-detail">답변 속도는 사용자 PC의 CPU·메모리에 따라 달라집니다. 가벼운 모델이므로 중요한 답변은 표시된 원문과 비교하세요.</p>
+<p class="setup-detail">설치형 앱과 달리 <a href="https://binary-fitted-contents-determination.trycloudflare.com/" rel="noreferrer">이전 브라우저 체험</a>은 테스트 문서와 질문을 Cloudflare를 통해 서버로 보냅니다. 민감한 자료는 사용하지 마세요. 웹 체험 종료: 2026-12-20 15:00 KST.</p>
 </article>
 </div>
 </section>
 <section id="privacy" class="section privacy" aria-labelledby="privacy-title">
 <div class="section-heading"><h2 id="privacy-title">문서를 읽기 전에, 동의부터</h2></div>
-<p class="privacy-intro">색인은 이 PC에 저장되지만, 모델 처리를 위해 데이터가 서버로 전송됩니다. 앱에서 읽을 범위와 서버 주소를 먼저 확인하세요.</p>
+<p class="privacy-intro">설치형 앱에서는 문서 원본·본문·질문·대화가 PC 밖으로 전송되지 않습니다. 모델만 내려받습니다.</p>
 <div class="privacy-grid">
-<div><h3>색인을 만들 때</h3><p>허용한 뒤에 문서 본문을 모델 서버로 보내고 이 PC에 색인을 만듭니다. 거절하면 새 폴더를 읽지 않습니다.</p></div>
-<div><h3>질문을 보낼 때</h3><p>질문·최근 대화 일부·관련 문단이 같은 모델 서버로 전송됩니다. 대화 내역은 저장하지 않습니다.</p></div>
+<div><h3>폴더를 선택할 때</h3><p>하위 문서를 읽어 PC 안에 검색 색인을 만듭니다. 접근을 허용하지 않은 폴더는 색인하지 않습니다.</p></div>
+<div><h3>질문할 때</h3><p>로컬 모델이 PC에서 검색한 발췌문으로 답변합니다. 모델을 받은 뒤에는 맥 미니가 꺼져 있어도 사용할 수 있습니다.</p></div>
 <div><h3>동의를 철회할 때</h3><p>앱에서 동의를 철회하면 로컬 색인을 삭제합니다. 원본 문서는 그대로 둡니다.</p></div>
 </div>
 <p class="privacy-footnote">운영체제가 별도로 접근을 물으면 선택한 폴더에 필요한 권한만 허용하세요. 전체 디스크 접근은 필요하지 않습니다.</p>
