@@ -20,8 +20,9 @@
 <section class="hero" aria-labelledby="hero-title">
 <p class="eyebrow">내 문서를 읽는, 나의 작업 공간</p>
 <h1 id="hero-title">문서 색인은 내 PC에.<br>모델은 맥 미니에.</h1>
-<p class="hero-intro">회의 시간을 찾고, 문서를 요약하고, 이어서 질문하세요. 이 사이트에서는 설치 파일만 받습니다. 문서와 채팅은 공개되지 않습니다.</p>
-<div class="hero-actions"><a class="primary-action" href="#apps">내 PC용 앱 고르기</a><span class="hero-note">관리자라면 아래의 모델 서버 앱을 확인하세요.</span></div>
+<p class="hero-intro">공개 베타에서는 설치나 VPN 없이 회의록에 질문할 수 있습니다. 예제나 민감하지 않은 테스트 문서만 사용하세요. 동의한 문서 내용과 질문은 Cloudflare를 거쳐 맥 미니에서 처리됩니다.</p>
+<div class="hero-actions"><a class="primary-action" href="https://binary-fitted-contents-determination.trycloudflare.com/" rel="noreferrer">브라우저에서 바로 체험</a><a href="#apps">PC 앱 다운로드</a></div>
+<p class="hero-note">공개 체험 종료: 2026-12-20 15:00 KST. 사내망·사설 VPN 연결은 별도로 유지됩니다.</p>
 </section>
 <dl class="architecture" aria-label="앱의 역할">
 <div><dt>사용자 PC · 문서와 대화</dt><dd>폴더 선택, 로컬 색인, 원문 확인</dd></div>
@@ -32,13 +33,13 @@
 <div class="download-grid">
 <article id="apps" class="download-card" aria-labelledby="apps-title">
 <p class="card-kind">문서를 사용하는 분</p><h3 id="apps-title">사용자 앱</h3>
-<p class="card-description">사무실에서는 그대로 실행하세요. 외부에서는 회사 Tailscale에 연결한 뒤 사용자 앱을 실행하면 같은 맥 미니를 사용합니다. 연결 파일과 Ollama는 필요하지 않습니다.</p>
-<ul class="artifact-list"><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.5/local-rag-windows-x64.zip"><span><span class="artifact-name">사용자 앱 · Windows x64</span><span class="artifact-meta">ZIP · 22.8 MiB</span></span><span class="artifact-action">다운로드</span></a></li><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.5/local-rag-macos-arm64.zip"><span><span class="artifact-name">사용자 앱 · Mac (Apple Silicon)</span><span class="artifact-meta">ZIP · 22.8 MiB</span></span><span class="artifact-action">다운로드</span></a></li><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.5/local-rag-macos-x86_64.zip"><span><span class="artifact-name">사용자 앱 · Mac (Intel)</span><span class="artifact-meta">ZIP · 22.4 MiB</span></span><span class="artifact-action">다운로드</span></a></li></ul>
+<p class="card-description">앱으로 체험하려면 4.6 이상의 ‘인터넷 베타’를 선택하세요. VPN이나 연결 파일 없이 테스트할 수 있습니다. 업무 문서는 기존 사내망·회사 Tailscale 경로를 사용하세요.</p>
+<ul class="artifact-list"><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.6/local-rag-windows-x64.zip"><span><span class="artifact-name">사용자 앱 · Windows x64</span><span class="artifact-meta">ZIP · 22.9 MiB</span></span><span class="artifact-action">다운로드</span></a></li><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.6/local-rag-macos-arm64.zip"><span><span class="artifact-name">사용자 앱 · Mac (Apple Silicon)</span><span class="artifact-meta">ZIP · 22.9 MiB</span></span><span class="artifact-action">다운로드</span></a></li><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.6/local-rag-macos-x86_64.zip"><span><span class="artifact-name">사용자 앱 · Mac (Intel)</span><span class="artifact-meta">ZIP · 22.6 MiB</span></span><span class="artifact-action">다운로드</span></a></li></ul>
 </article>
 <article id="model-host" class="download-card" aria-labelledby="host-title">
 <p class="card-kind">모델을 운영하는 관리자</p><h3 id="host-title">모델 서버 앱</h3>
 <p class="card-description">지정된 맥 미니에서 모델을 준비하고, 베타 자동 승인을 켜거나 끄고, 등록된 기기의 권한을 회수합니다.</p>
-<ul class="artifact-list"><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.5/rag-server-macos-arm64.zip"><span><span class="artifact-name">모델 서버 · Mac mini (Apple Silicon)</span><span class="artifact-meta">ZIP · 22.8 MiB</span></span><span class="artifact-action">다운로드</span></a></li><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.5/rag-server-macos-x86_64.zip"><span><span class="artifact-name">모델 서버 · Mac mini (Intel)</span><span class="artifact-meta">ZIP · 22.4 MiB</span></span><span class="artifact-action">다운로드</span></a></li></ul>
+<ul class="artifact-list"><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.6/rag-server-macos-arm64.zip"><span><span class="artifact-name">모델 서버 · Mac mini (Apple Silicon)</span><span class="artifact-meta">ZIP · 22.8 MiB</span></span><span class="artifact-action">다운로드</span></a></li><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.6/rag-server-macos-x86_64.zip"><span><span class="artifact-name">모델 서버 · Mac mini (Intel)</span><span class="artifact-meta">ZIP · 22.4 MiB</span></span><span class="artifact-action">다운로드</span></a></li></ul>
 </article>
 </div>
 <div class="distribution-note"><span class="note-label">설치 전 확인</span><p>ZIP은 전부 압축 해제한 후 실행하세요. 배포자 인증서로 서명하지 않은 내부 배포본입니다. 조직의 설치 정책을 따르세요.</p></div>
@@ -49,7 +50,7 @@
 <article class="setup-guide" aria-labelledby="user-setup-title">
 <h3 id="user-setup-title">사용자 · 문서와 채팅하기</h3>
 <ol class="steps">
-<li><strong>사무실 또는 외부에서 연결</strong><p>사내망에서는 앱만 실행하세요. 집이나 출장지에서는 회사가 허용한 PC에 <a href="https://tailscale.com/download" rel="noreferrer">Tailscale</a>을 설치해 회사 네트워크에 로그인하고 Ragdesk 4.5 이상을 실행하세요. ‘회사 서버 연결 완료’가 표시되면 사용할 수 있습니다.</p></li>
+<li><strong>테스트 또는 회사 연결 선택</strong><p>공개 체험은 브라우저에서 바로 열거나 사용자 앱의 ‘인터넷 베타’를 선택하세요. 회사 전용 연결은 사내망 또는 승인된 <a href="https://tailscale.com/download" rel="noreferrer">Tailscale</a>을 사용합니다.</p></li>
 <li><strong>읽을 폴더 확인과 동의</strong><p>예제나 내 문서 폴더를 선택하세요. 앱이 표시하는 문서 범위와 모델 서버 주소를 확인하고 허용하면 색인을 만듭니다.</p></li>
 <li><strong>질문하고 원문 확인</strong><p>“문서 정리해줘” 또는 “파란별 시제품 회의가 몇 시였더라?”라고 물어보세요. “그럼 장소는?”처럼 이어서 질문할 수 있습니다. 답변 아래에서 파일과 원문을 확인하고, 문서가 여러 개라면 채팅에서 요약할 문서를 선택하세요.</p></li>
 </ol>
