@@ -20,7 +20,7 @@
 <section class="hero" aria-labelledby="hero-title">
 <p class="eyebrow">내 문서를 읽는, 나의 작업 공간</p>
 <h1 id="hero-title">모델만 내려받고,<br>내 문서는 내 PC에.</h1>
-<p class="hero-intro">설치형 Ragdesk는 첫 실행 때 맥 미니에서 모델을 받습니다. 폴더를 한 번 선택하면 검색부터 답변까지 이 PC에서 처리합니다. 파일 업로드, VPN, 로그인, Ollama 설치가 필요 없습니다.</p>
+<p class="hero-intro">설치형 Ragdesk를 처음 열면 읽을 폴더를 선택하는 창이 뜹니다. 선택한 폴더의 읽기를 허용하면 문서를 자동으로 색인합니다. 파일을 올릴 필요 없이 검색과 답변은 이 PC에서 처리합니다.</p>
 <div class="hero-actions"><a class="primary-action" href="#apps">설치형 앱 다운로드</a><a href="#setup">첫 실행 안내</a></div>
 <p class="hero-note">최초 모델 다운로드 약 1.12 GB · 이후 오프라인 사용 가능</p>
 </section>
@@ -34,12 +34,12 @@
 <article id="apps" class="download-card" aria-labelledby="apps-title">
 <p class="card-kind">문서를 사용하는 분</p><h3 id="apps-title">사용자 앱</h3>
 <p class="card-description">문서가 있는 Mac(macOS 13.3 이상, Intel은 AVX2/FMA/F16C 필요) 또는 Windows 10/11 x64에 맞는 앱을 받으세요. ZIP을 모두 푼 뒤 실행하세요. Windows에서 런타임 DLL이 없다고 나오면 Microsoft의 <a href="https://aka.ms/vc14/vc_redist.x64.exe" rel="noreferrer">Visual C++ v14 x64 재배포 패키지</a>가 필요합니다.</p>
-<ul class="artifact-list"><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.7/local-rag-windows-x64.zip"><span><span class="artifact-name">사용자 앱 · Windows x64</span><span class="artifact-meta">ZIP · 41.8 MiB</span></span><span class="artifact-action">다운로드</span></a></li><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.7/local-rag-macos-arm64.zip"><span><span class="artifact-name">사용자 앱 · Mac (Apple Silicon)</span><span class="artifact-meta">ZIP · 35.1 MiB</span></span><span class="artifact-action">다운로드</span></a></li><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.7/local-rag-macos-x86_64.zip"><span><span class="artifact-name">사용자 앱 · Mac (Intel)</span><span class="artifact-meta">ZIP · 34.2 MiB</span></span><span class="artifact-action">다운로드</span></a></li></ul>
+<ul class="artifact-list"><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.8/local-rag-windows-x64.zip"><span><span class="artifact-name">사용자 앱 · Windows x64</span><span class="artifact-meta">ZIP · 41.8 MiB</span></span><span class="artifact-action">다운로드</span></a></li><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.8/local-rag-macos-arm64.zip"><span><span class="artifact-name">사용자 앱 · Mac (Apple Silicon)</span><span class="artifact-meta">ZIP · 35.1 MiB</span></span><span class="artifact-action">다운로드</span></a></li><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.8/local-rag-macos-x86_64.zip"><span><span class="artifact-name">사용자 앱 · Mac (Intel)</span><span class="artifact-meta">ZIP · 34.2 MiB</span></span><span class="artifact-action">다운로드</span></a></li></ul>
 </article>
 <article id="model-host" class="download-card" aria-labelledby="host-title">
 <p class="card-kind">기존 원격 서비스 운영자 전용</p><h3 id="host-title">기존 모델 서버 관리 앱</h3>
-<p class="card-description">이전 버전의 원격 추론을 관리하는 별도 도구입니다. 4.7 사용자 PC에는 설치하지 마세요.</p>
-<ul class="artifact-list"><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.7/rag-server-macos-arm64.zip"><span><span class="artifact-name">모델 서버 · Mac mini (Apple Silicon)</span><span class="artifact-meta">ZIP · 22.8 MiB</span></span><span class="artifact-action">다운로드</span></a></li><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.7/rag-server-macos-x86_64.zip"><span><span class="artifact-name">모델 서버 · Mac mini (Intel)</span><span class="artifact-meta">ZIP · 22.4 MiB</span></span><span class="artifact-action">다운로드</span></a></li></ul>
+<p class="card-description">이전 버전의 원격 추론을 관리하는 별도 도구입니다. 사용자 PC에는 설치하지 마세요.</p>
+<ul class="artifact-list"><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.8/rag-server-macos-arm64.zip"><span><span class="artifact-name">모델 서버 · Mac mini (Apple Silicon)</span><span class="artifact-meta">ZIP · 22.8 MiB</span></span><span class="artifact-action">다운로드</span></a></li><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.8/rag-server-macos-x86_64.zip"><span><span class="artifact-name">모델 서버 · Mac mini (Intel)</span><span class="artifact-meta">ZIP · 22.4 MiB</span></span><span class="artifact-action">다운로드</span></a></li></ul>
 </article>
 </div>
 <div class="distribution-note"><span class="note-label">설치 전 확인</span><p>ZIP은 전부 압축 해제한 후 실행하세요. 배포자 인증서로 서명하지 않은 내부 배포본입니다. 조직의 설치 정책을 따르세요.</p></div>
@@ -50,8 +50,8 @@
 <article class="setup-guide" aria-labelledby="user-setup-title">
 <h3 id="user-setup-title">사용자 · 문서와 채팅하기</h3>
 <ol class="steps">
-<li><strong>모델 자동 다운로드</strong><p>맥 미니에서 Qwen2.5-1.5B-Instruct 모델 파일을 받고 SHA-256으로 검증합니다. 다음 실행에서는 저장한 모델을 그대로 사용합니다.</p></li>
-<li><strong>내 폴더 한 번 선택</strong><p>파일을 하나씩 올리지 마세요. 접근을 허용한 폴더 안의 지원 문서를 PC에서만 읽고 색인합니다. 문서를 추가하거나 변경했다면 앱에서 새로고침하세요.</p></li>
+<li><strong>읽을 폴더 선택 → 읽기 허용</strong><p>첫 실행 때 자동으로 열리는 창에서 원하는 폴더를 고르세요. 표시된 경로를 확인하고 허용하면 그 안의 지원 문서를 바로 읽습니다. 취소하거나 거절하면 아무 문서도 읽지 않습니다. 나중에 ‘문서 폴더 선택’으로 다시 시작할 수 있습니다.</p></li>
+<li><strong>모델 다운로드와 폴더 기억</strong><p>첫 실행 때 맥 미니에서 모델을 받는 동안에도 폴더를 색인할 수 있습니다. 다음 실행에는 허용한 폴더와 받은 모델을 그대로 사용합니다. 이후에 추가하거나 바꾼 문서는 ‘폴더 새로고침’으로 반영하세요.</p></li>
 <li><strong>질문하고 원문 확인</strong><p>“문서 정리해줘” 또는 “파란별 시제품 회의가 몇 시였더라?”라고 물어보세요. “그럼 장소는?”처럼 이어서 질문할 수 있습니다. 답변 아래에서 파일과 원문을 확인하고, 문서가 여러 개라면 채팅에서 요약할 문서를 선택하세요.</p></li>
 </ol>
 <p class="setup-detail">TXT·Markdown을 지원합니다. 텍스트 PDF는 사용자 PC에 <code>pdftotext</code>가 필요합니다. 대화 내역은 저장하지 않습니다.</p>
