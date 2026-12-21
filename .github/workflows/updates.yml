@@ -1,0 +1,48 @@
+name: Signed desktop update round trip
+on:
+  push:
+    branches: [qa/app-update-416]
+permissions: {}
+jobs:
+  update:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15-intel, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 14
+    permissions:
+      contents: write # Download unpublished draft artifacts into the disposable runner.
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Download signed candidate and test suites
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $asset = if ($IsWindows) { 'local-rag-windows-x64.zip' } elseif ($env:RUNNER_ARCH -eq 'ARM64') { 'local-rag-macos-arm64.zip' } else { 'local-rag-macos-x86_64.zip' }
+          gh release download v4.16 -R $env:GITHUB_REPOSITORY -p $asset -p 'ragdesk-update.json' -p 'qa-update-tests.zip' -D $env:RUNNER_TEMP
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Expand-Archive "$env:RUNNER_TEMP/qa-update-tests.zip" "$env:RUNNER_TEMP/qa-tests"
+          $base="$env:RUNNER_TEMP/이전 앱"
+          New-Item -ItemType Directory -Path $base | Out-Null
+          if ($IsWindows) { Expand-Archive "$env:RUNNER_TEMP/$asset" $base } else { ditto -xk "$env:RUNNER_TEMP/$asset" $base }
+      - name: Windows x64 GUI and next launch
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $client="$env:RUNNER_TEMP/이전 앱/Local RAG Client"; Set-Location $client
+          $env:TCL_LIBRARY="$client/python/tcl/tcl8.6"; $env:TK_LIBRARY="$client/python/tcl/tk8.6"
+          & '.\python\python.exe' -EsBu "$env:GITHUB_WORKSPACE/.github/check_update.py"
+          exit $LASTEXITCODE
+      - name: macOS GUI and next launch
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/이전 앱/Local RAG Client.app/Contents/Resources"
+          export TCL_LIBRARY="$PWD/python/lib/tcl9.0" TK_LIBRARY="$PWD/python/lib/tk9.0"
+          python/bin/python3.13 -EsBu "$GITHUB_WORKSPACE/.github/check_update.py"
