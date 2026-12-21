@@ -1,7 +1,7 @@
-name: Signed desktop update round trip
+name: Ordinary close and reopen on signed native desktops
 on:
   push:
-    branches: [qa/keep-session-418]
+    branches: [qa/local-chat-419]
 permissions: {}
 jobs:
   update:
@@ -17,16 +17,15 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Download signed candidate and test suites
+      - name: Download signed desktop
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
           $asset = if ($IsWindows) { 'local-rag-windows-x64.zip' } elseif ($env:RUNNER_ARCH -eq 'ARM64') { 'local-rag-macos-arm64.zip' } else { 'local-rag-macos-x86_64.zip' }
-          gh release download v4.18 -R $env:GITHUB_REPOSITORY -p $asset -p 'ragdesk-update.json' -p 'qa-update-tests.zip' -D $env:RUNNER_TEMP
+          gh release download v4.19 -R $env:GITHUB_REPOSITORY -p $asset -p 'ragdesk-update.json' -D $env:RUNNER_TEMP
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          Expand-Archive "$env:RUNNER_TEMP/qa-update-tests.zip" "$env:RUNNER_TEMP/qa-tests"
           $base="$env:RUNNER_TEMP/이전 앱"
           New-Item -ItemType Directory -Path $base | Out-Null
           if ($IsWindows) { Expand-Archive "$env:RUNNER_TEMP/$asset" $base } else { ditto -xk "$env:RUNNER_TEMP/$asset" $base }
