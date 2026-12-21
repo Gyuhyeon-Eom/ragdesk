@@ -1,7 +1,7 @@
 name: Signed desktop update round trip
 on:
   push:
-    branches: [qa/app-update-416]
+    branches: [qa/restart-update-417]
 permissions: {}
 jobs:
   update:
@@ -24,7 +24,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $asset = if ($IsWindows) { 'local-rag-windows-x64.zip' } elseif ($env:RUNNER_ARCH -eq 'ARM64') { 'local-rag-macos-arm64.zip' } else { 'local-rag-macos-x86_64.zip' }
-          gh release download v4.16 -R $env:GITHUB_REPOSITORY -p $asset -p 'ragdesk-update.json' -p 'qa-update-tests.zip' -D $env:RUNNER_TEMP
+          gh release download v4.17 -R $env:GITHUB_REPOSITORY -p $asset -p 'ragdesk-update.json' -p 'qa-update-tests.zip' -D $env:RUNNER_TEMP
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Expand-Archive "$env:RUNNER_TEMP/qa-update-tests.zip" "$env:RUNNER_TEMP/qa-tests"
           $base="$env:RUNNER_TEMP/이전 앱"

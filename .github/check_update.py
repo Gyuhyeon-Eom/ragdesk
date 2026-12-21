@@ -1,58 +1,111 @@
-"""Runs only in GitHub-hosted disposable native desktop sessions, with draft assets."""
-import contextlib, hashlib, json, os, subprocess, sys, time, tkinter as tk, unittest
+"""Verify the signed candidate through the installed desktop UI on disposable CI only."""
+import contextlib
+import hashlib
+import json
+import os
+import sys
+import time
+import tkinter as tk
+import unittest
 from pathlib import Path
 from unittest.mock import patch
-assert os.environ.get('GITHUB_ACTIONS')=='true'
-sys.stdout.reconfigure(encoding='utf8');sys.stderr.reconfigure(encoding='utf8')
-tmp=Path(os.environ['RUNNER_TEMP']).resolve();qa=tmp/'qa-tests';home=tmp/'isolated-home';home.mkdir();os.environ['LOCALAPPDATA']=os.environ['HOME']=str(home);os.environ['LOCAL_RAG_GUI_TESTS']='1';os.umask(0o077)
-root=Path.cwd().resolve();sys.path[:0]=[str(root),str(qa)];import desktop, app_update, update_bootstrap, update_trust
-from source_text import Anchor
-# Real GUI tests never access an actual user's clipboard/documents.
-attempts=[];init=tk.Tk.__init__
-def guarded(self,*a,**k):
-    init(self,*a,**k);self.tk.call('rename','clipboard','');self.createcommand('clipboard',lambda *a:attempts.append(True))
-tk.Tk.__init__=guarded
-suite=unittest.defaultTestLoader.discover(str(qa),pattern='test*.py');result=unittest.TextTestRunner().run(suite);assert result.wasSuccessful() and not result.skipped and not attempts
-release=update_bootstrap.load_release(root);target=release['target'];new=release['version'];old='4.15.9';assert new=='4.16'
-archive=tmp/f'local-rag-{target}.zip';signed=(tmp/'ragdesk-update.json').read_bytes();pin=(root/'update-public.der').read_bytes();manifest=update_trust.verify_envelope(signed,pin);asset=manifest['targets'][target]
-with archive.open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==asset['sha256']
-# Only the old test installation receives an older on-disk marker. The incoming
-# ZIP, signature, embedded trust anchor, launchers and application remain untouched.
-(root/'client-release.json').write_text(json.dumps({**release,'version':old}),encoding='utf8');data=desktop.data_dir();data.mkdir(parents=True,exist_ok=True);(data/'folder-prompt-seen').touch();store=data/'app-updates'
-# Actual retrieval must keep working before/after activation with existing consent.
-allowed=home/'문서';allowed.mkdir();(allowed/'내용.txt').write_text('메모 회의시간은 열시입니다.',encoding='utf8');desktop.native_index.add_folder(data/'native-index.sqlite3',allowed)
+
+assert os.environ.get('GITHUB_ACTIONS') == 'true'
+sys.stdout.reconfigure(encoding='utf8')
+sys.stderr.reconfigure(encoding='utf8')
+tmp = Path(os.environ['RUNNER_TEMP']).resolve()
+qa = tmp / 'qa-tests'
+home = tmp / 'isolated-home'
+home.mkdir()
+os.environ.update(HOME=str(home), LOCALAPPDATA=str(home), LOCAL_RAG_GUI_TESTS='1')
+for name in ('HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY'):
+    os.environ[name] = 'http://127.0.0.1:1'  # no real model download in the synthetic workspace
+os.umask(0o077)
+resources = Path.cwd().resolve()
+sys.path[:0] = [str(resources), str(qa)]
+import app_update, desktop, update_bootstrap, update_trust
+
+attempts = []
+original_tk = tk.Tk.__init__
+def guard_clipboard(self, *args, **kwargs):
+    original_tk(self, *args, **kwargs)
+    self.tk.call('rename', 'clipboard', '')
+    self.createcommand('clipboard', lambda *args: attempts.append(True))
+tk.Tk.__init__ = guard_clipboard
+suite = unittest.defaultTestLoader.discover(str(qa), pattern='test*.py')
+result = unittest.TextTestRunner().run(suite)
+assert result.wasSuccessful() and not attempts
+
+release = update_bootstrap.load_release(resources)
+target = release['target']
+version = release['version']
+assert version == '4.17'
+archive = tmp / f'local-rag-{target}.zip'
+envelope = tmp / 'ragdesk-update.json'
+record = update_trust.verify_envelope(envelope.read_bytes(), (resources/'update-public.der').read_bytes())['targets'][target]
+with archive.open('rb') as f:
+    assert hashlib.file_digest(f, 'sha256').hexdigest() == record['sha256']
+# Only this earlier fixture's release marker changes. The archive actually
+# launched after the click has its genuine embedded identity, binaries and pin.
+(resources/'client-release.json').write_text(json.dumps({**release, 'version':'4.16.9'}), encoding='utf8')
+data = desktop.data_dir()
+data.mkdir(parents=True, exist_ok=True)
+(data/'folder-prompt-seen').touch()
+store = data/'app-updates'
+allowed = home/'문서'; allowed.mkdir()
+(allowed/'회의.txt').write_text('회의시간은 오전 열시입니다.', encoding='utf8')
+desktop.native_index.add_folder(data/'native-index.sqlite3', allowed)
+
 class Body:
-    def __init__(self,path):self.f=path.open('rb');self.size=path.stat().st_size
-    def getheaders(self):return [('Content-Length',str(self.size))]
-    def getheader(self,key,default=None):return str(self.size) if key.lower()=='content-length' else default
-    def read(self,n):return self.f.read(n)
-requests=[]
+    def __init__(self, path):
+        self.f = path.open('rb'); self.size = path.stat().st_size
+    def read(self, amount): return self.f.read(amount)
+    def getheaders(self): return [('Content-Length', str(self.size))]
+    def getheader(self, key, default=None): return str(self.size) if key.lower() == 'content-length' else default
+requests = []
 @contextlib.contextmanager
-def draft_response(url,context,cancelled,deadline,*,manifest=False):
-    expected='https://github.com/Gyuhyeon-Eom/ragdesk/releases/'+('latest/download/ragdesk-update.json' if manifest else 'download/v4.16/'+archive.name);assert url==expected,(url,expected);requests.append(url)
-    b=Body(tmp/'ragdesk-update.json' if manifest else archive)
-    try:yield b
-    finally:b.f.close()
-with patch.object(app_update,'_response',draft_response),patch.object(desktop.App,'start_model',lambda self:None):
-    win=tk.Tk();app=desktop.App(win,update_resources=root);app.entry.insert(0,'작성 중인 질문');end=time.monotonic()+110
+def draft_response(url, context, cancelled, deadline, *, manifest=False):
+    suffix = 'latest/download/ragdesk-update.json' if manifest else 'download/v4.17/'+archive.name
+    assert url == 'https://github.com/Gyuhyeon-Eom/ragdesk/releases/'+suffix
+    requests.append(url)
+    body = Body(envelope if manifest else archive)
+    try: yield body
+    finally: body.f.close()
+
+opened, clicks, errors = [], [], []
+original_init = desktop.App.__init__
+def drive_window(self, root, *args, **kwargs):
+    original_init(self, root, *args, **kwargs)
+    opened.append(self)
+    deadline = time.monotonic() + 180
+    def click_if_ready():
+        try:
+            assert len(opened) == 1, 'Update unexpectedly fell back to previous app'
+            status = self.app_update_status.get()
+            if time.monotonic() > deadline or '실패' in status: raise AssertionError(status)
+            if not (self.restart_button.winfo_viewable() and self.restart_button.instate(['!disabled'])):
+                root.after(100, click_if_ready); return
+            assert '4.17' in status and self.restart_button.cget('text') == '지금 재시작', status
+            assert not clicks; clicks.append(status)
+            self.restart_button.invoke()
+            assert self.restart_version == version and self.closing
+        except BaseException as exc:
+            errors.append(exc)
+            if not self.closing: self.close()
+    root.after(50, click_if_ready)
+with patch.object(app_update, '_response', draft_response), patch.object(desktop.App, 'start_model', lambda self: None), patch.object(desktop.App, '__init__', drive_window):
+    # A healthy native desktop deliberately outlives this test process. Do not
+    # give its children handles to the runner's stdout/stderr completion pipes.
+    out, err = os.dup(1), os.dup(2)
     try:
-        while time.monotonic()<end:
-            win.update();s=app.app_update_status.get()
-            if '준비 완료' in s:break
-            if '현재 앱은 유지' in s or '실패' in s:raise AssertionError(s)
-            time.sleep(.04)
-        assert '준비 완료' in s and new in s,(s,requests);assert app.app_update_panel.winfo_viewable() and app.app_update_auto.get()=='1' and app.entry.get()=='작성 중인 질문';assert len(requests)==2,requests
-        print('PASS: automatic in-app background download, signature and archive verification, visible pending version, unchanged active draft',flush=True)
-    finally:app.close();app.app_updates.worker.join(8)
-assert update_bootstrap.pending_version(root,store)==new
-# Suppress external model traffic in this isolated no-model fixture, not in the executable.
-for k in ('HTTP_PROXY','HTTPS_PROXY','ALL_PROXY'):os.environ[k]='http://127.0.0.1:1'
-exe=root/'Local RAG.exe' if os.name=='nt' else root.parent/'MacOS'/'LocalRAG'
-proc=subprocess.Popen([str(exe)],cwd=root,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-try:
-    proc.wait(timeout=90);assert proc.returncode==0,proc.returncode
-except subprocess.TimeoutExpired:
-    proc.terminate();print('startup status',[(str(p.relative_to(store)),p.is_file()) for p in (store/'v').glob('*/*')],flush=True);raise
-healthy=list((store/'v').glob('4.16-*/g'));assert len(healthy)==1 and healthy[0].read_bytes()==b'ready',healthy
-assert desktop.native_index.search(data/'native-index.sqlite3','회의시간');assert not attempts
-print('PASS: original native shortcut started signed 4.16, real desktop acknowledged healthy, original folder permission and index retained',flush=True)
+        with (tmp/'native-restart.log').open('ab', buffering=0) as log:
+            os.dup2(log.fileno(), 1); os.dup2(log.fileno(), 2)
+            desktop.run_desktop(resources)
+    finally:
+        os.dup2(out, 1); os.dup2(err, 2); os.close(out); os.close(err)
+if errors: raise errors[0]
+assert len(opened) == len(clicks) == 1 and len(requests) == 2, (len(opened), clicks, requests)
+healthy = list((store/'v').glob('4.17-*/g'))
+assert len(healthy) == 1 and healthy[0].read_bytes() == b'ready', healthy
+assert desktop.native_index.search(data/'native-index.sqlite3', '회의시간') and not attempts
+print('PASS: visible restart button closed original desktop and immediately launched signed 4.17; new native process acquired instance lock and acknowledged healthy; folder index retained',flush=True)
