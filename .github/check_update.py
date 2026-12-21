@@ -134,6 +134,9 @@ healthy = list((store/'v').glob('4.18-*/g'))
 assert len(healthy) == 1 and healthy[0].read_bytes() == b'ready', healthy
 assert desktop.native_index.search(data/'native-index.sqlite3', '회의시간') and not attempts
 for path in [tmp/'native-restart.log', *(p for p in data.rglob('*') if not p.is_relative_to(store) and p.is_file() and p.stat().st_size < 10_000_000)]:
+    # The restored desktop holds a mandatory byte-range lock on Windows.
+    if path == data/'ondevice-session'/'client.lock':
+        continue
     content = path.read_bytes()
     for private in (question, draft):
         assert private.encode() not in content and private.encode('utf-16-le') not in content
