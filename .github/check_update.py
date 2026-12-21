@@ -39,7 +39,7 @@ assert result.wasSuccessful() and not attempts
 release = update_bootstrap.load_release(resources)
 target = release['target']
 version = release['version']
-assert version == '4.17'
+assert version == '4.18'
 archive = tmp / f'local-rag-{target}.zip'
 envelope = tmp / 'ragdesk-update.json'
 record = update_trust.verify_envelope(envelope.read_bytes(), (resources/'update-public.der').read_bytes())['targets'][target]
@@ -47,7 +47,7 @@ with archive.open('rb') as f:
     assert hashlib.file_digest(f, 'sha256').hexdigest() == record['sha256']
 # Only this earlier fixture's release marker changes. The archive actually
 # launched after the click has its genuine embedded identity, binaries and pin.
-(resources/'client-release.json').write_text(json.dumps({**release, 'version':'4.16.9'}), encoding='utf8')
+(resources/'client-release.json').write_text(json.dumps({**release, 'version':'4.17.9'}), encoding='utf8')
 data = desktop.data_dir()
 data.mkdir(parents=True, exist_ok=True)
 (data/'folder-prompt-seen').touch()
@@ -65,35 +65,60 @@ class Body:
 requests = []
 @contextlib.contextmanager
 def draft_response(url, context, cancelled, deadline, *, manifest=False):
-    suffix = 'latest/download/ragdesk-update.json' if manifest else 'download/v4.17/'+archive.name
+    suffix = 'latest/download/ragdesk-update.json' if manifest else 'download/v4.18/'+archive.name
     assert url == 'https://github.com/Gyuhyeon-Eom/ragdesk/releases/'+suffix
     requests.append(url)
     body = Body(envelope if manifest else archive)
     try: yield body
     finally: body.f.close()
 
-opened, clicks, errors = [], [], []
+opened, clicks, errors, handoffs = [], [], [], []
+# The first activation fails BEFORE handing off, exercising restoration into the old
+# app. The next uses the signed native child and real memory-only restore receipt.
+native_restart = update_bootstrap.restart_update
+def first_fails(*args, **kwargs):
+    snapshot = kwargs['snapshot']
+    assert isinstance(snapshot, bytes) and snapshot
+    handoffs.append(len(snapshot))
+    return False if len(handoffs) == 1 else native_restart(*args, **kwargs)
 original_init = desktop.App.__init__
+draft = '   아직 보내지 않은 질문 😀𐐀  '
+question = '채팅 전용 확인 문장 81a63c'
 def drive_window(self, root, *args, **kwargs):
     original_init(self, root, *args, **kwargs)
     opened.append(self)
     deadline = time.monotonic() + 180
     def click_if_ready():
         try:
-            assert len(opened) == 1, 'Update unexpectedly fell back to previous app'
+            assert len(opened) <= 2, 'Signed child did not acknowledge restored session'
             status = self.app_update_status.get()
             if time.monotonic() > deadline or '실패' in status: raise AssertionError(status)
             if not (self.restart_button.winfo_viewable() and self.restart_button.instate(['!disabled'])):
                 root.after(100, click_if_ready); return
-            assert '4.17' in status and self.restart_button.cget('text') == '지금 재시작', status
-            assert not clicks; clicks.append(status)
+            assert version in status and self.restart_button.cget('text') == '지금 재시작', status
+            if not clicks:
+                from source_text import search_result
+                self.append('나', question)
+                self.append('원문 검색 결과', search_result(desktop.native_index.search(self.db, '회의시간', with_refs=True)))
+                self.chat.roots = tuple(desktop.native_index.folders(self.db))
+                self.chat.remember(question, '답변', ['회의.txt'])
+                self.chat.topic = question
+                self.entry.insert(0, draft)
+            else:
+                assert self.entry.get() == draft
+                assert self.transcript.get('1.0', 'end').count(question) == 1
+                assert tuple(self.chat.turns) == (question,) and self.chat.focus == '회의.txt'
+                anchor, = self._source_links.values()
+                view = desktop.native_index.read_source_position(self.db, anchor)
+                assert '오전 열시' in view.text[view.start:view.end]
+            clicks.append(status)
             self.restart_button.invoke()
             assert self.restart_version == version and self.closing
         except BaseException as exc:
             errors.append(exc)
             if not self.closing: self.close()
     root.after(50, click_if_ready)
-with patch.object(app_update, '_response', draft_response), patch.object(desktop.App, 'start_model', lambda self: None), patch.object(desktop.App, '__init__', drive_window):
+with patch.object(app_update, '_response', draft_response), patch.object(desktop.App, 'start_model', lambda self: None), patch.object(desktop.App, '__init__', drive_window), patch.object(update_bootstrap, 'restart_update', first_fails):
     # A healthy native desktop deliberately outlives this test process. Do not
     # give its children handles to the runner's stdout/stderr completion pipes.
     out, err = os.dup(1), os.dup(2)
@@ -104,8 +129,12 @@ with patch.object(app_update, '_response', draft_response), patch.object(desktop
     finally:
         os.dup2(out, 1); os.dup2(err, 2); os.close(out); os.close(err)
 if errors: raise errors[0]
-assert len(opened) == len(clicks) == 1 and len(requests) == 2, (len(opened), clicks, requests)
-healthy = list((store/'v').glob('4.17-*/g'))
+assert len(opened) == len(clicks) == len(handoffs) == 2 and len(requests) == 2
+healthy = list((store/'v').glob('4.18-*/g'))
 assert len(healthy) == 1 and healthy[0].read_bytes() == b'ready', healthy
 assert desktop.native_index.search(data/'native-index.sqlite3', '회의시간') and not attempts
-print('PASS: visible restart button closed original desktop and immediately launched signed 4.17; new native process acquired instance lock and acknowledged healthy; folder index retained',flush=True)
+for path in [tmp/'native-restart.log', *(p for p in data.rglob('*') if not p.is_relative_to(store) and p.is_file() and p.stat().st_size < 10_000_000)]:
+    content = path.read_bytes()
+    for private in (question, draft):
+        assert private.encode() not in content and private.encode('utf-16-le') not in content
+print('PASS: Korean and non-BMP draft, transcript, follow-up focus and clickable citation survived fallback; signed native 4.18 acknowledged restoration; no chat file or clipboard use', flush=True)
