@@ -38,6 +38,22 @@ jobs:
           $env:TCL_LIBRARY="$client/python/tcl/tcl8.6"; $env:TK_LIBRARY="$client/python/tcl/tk8.6"
           & '.\python\python.exe' -EsBu "$env:GITHUB_WORKSPACE/.github/check_update.py"
           exit $LASTEXITCODE
+      - name: macOS Finder launch and downloaded bundle integrity
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/검증 앱/Local RAG Client.app"
+          codesign --verify --deep --strict "$app"
+          h="$RUNNER_TEMP/finder-home"
+          s="$h/Library/Application Support/LocalRAG"
+          mkdir -m 700 -p "$s/app-updates"
+          touch "$s/folder-prompt-seen" "$s/models"
+          printf 0 > "$s/app-updates/enabled"
+          chmod 600 "$s/app-updates/enabled"
+          swiftc "$GITHUB_WORKSPACE/.github/launch.swift" -o "$RUNNER_TEMP/check-launch"
+          "$RUNNER_TEMP/check-launch" "$app" "$h"
+          echo 'PASS: native LaunchServices opened the bundle and mapped its own window (private QA, not Gatekeeper approval)'
       - name: macOS native chat search
         if: runner.os == 'macOS'
         shell: bash
