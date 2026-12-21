@@ -132,9 +132,9 @@ def choose(kind, *args, **kwargs):
 
 
 def click(widget):
-    # Selection notifications enable the real list actions through Tk's event
-    # queue; idle-only updates do not dispatch <<TreeviewSelect>>.
-    widget.update()
+    # Flush layout only. Draining the entire event loop from a callback also
+    # runs unrelated model/index timers on the disposable runner.
+    widget.update_idletasks()
     assert widget.winfo_viewable(), 'Required native control is not visible'
     if isinstance(widget, desktop.ttk.Widget):
         assert not widget.instate(['disabled']), 'Required native control is disabled'
@@ -203,7 +203,8 @@ def open_row(app, identifier, *, doubleclick=False):
     tree.selection_set(identifier)
     tree.focus(identifier)
     tree.see(identifier)
-    app.root.update()
+    tree.update_idletasks()
+    tree.event_generate('<<TreeviewSelect>>', when='now')
     if doubleclick:
         x, y, width, height = tree.bbox(identifier)
         assert width > 0 and height > 0
@@ -232,9 +233,11 @@ def create(self, win, *args, **kwargs):
 
     def fail(exc):
         errors.append(exc)
-        # Prevent a second consent/save during failure teardown.
-        self.closing = True
-        win.quit()
+        # Neutral quit would re-enter normal-close consent. Use teardown so
+        # the update worker is actually stopped before run_desktop joins it.
+        import traceback as diagnostics
+        diagnostics.print_exception(exc)
+        self.shutdown()
 
     def exercise():
         try:
@@ -269,6 +272,7 @@ def create(self, win, *args, **kwargs):
                     assert store.expansion_allowed() is False
                     tree = show_list(self, [state['a']])
                     tree.selection_set(state['a'])
+                    tree.event_generate('<<TreeviewSelect>>', when='now')
                     prompts.append(('yesno', False))
                     click(self.chat_list_open_button)
                     assert not prompts and self._active_chat_id is None
@@ -309,6 +313,7 @@ def create(self, win, *args, **kwargs):
                 survivor = store.load_chat(state['b'])
                 tree = show_list(self, [state['a'], state['b']])
                 tree.selection_set(state['a'])
+                tree.event_generate('<<TreeviewSelect>>', when='now')
                 prompts.append(('yesno', False))
                 click(self.chat_list_delete_button)
                 assert set(tree.get_children()) == {state['a'], state['b']}
