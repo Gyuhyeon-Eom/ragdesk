@@ -1,7 +1,7 @@
-name: Signed v4.20 conversation library and legacy migration
+name: Signed conversation title editing
 on:
   push:
-    branches: [qa/chat-library-420]
+    branches: [qa/chat-title-421]
   workflow_dispatch:
 permissions: {}
 jobs:
@@ -18,19 +18,19 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Download signed v4.20 desktop and manifest
+      - name: Download signed desktop and manifest
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
           $asset = if ($IsWindows) { 'local-rag-windows-x64.zip' } elseif ($env:RUNNER_ARCH -eq 'ARM64') { 'local-rag-macos-arm64.zip' } else { 'local-rag-macos-x86_64.zip' }
-          gh release download v4.20 -R $env:GITHUB_REPOSITORY -p $asset -p 'ragdesk-update.json' -D $env:RUNNER_TEMP
+          gh release download v4.21 -R $env:GITHUB_REPOSITORY -p $asset -p 'ragdesk-update.json' -D $env:RUNNER_TEMP
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $base="$env:RUNNER_TEMP/검증 앱"
           New-Item -ItemType Directory -Path $base | Out-Null
           if ($IsWindows) { Expand-Archive "$env:RUNNER_TEMP/$asset" $base } else { ditto -xk "$env:RUNNER_TEMP/$asset" $base }
-      - name: Windows x64 real Tk library, reopen, migration and purge
+      - name: Windows x64 native title editor
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
@@ -38,7 +38,7 @@ jobs:
           $env:TCL_LIBRARY="$client/python/tcl/tcl8.6"; $env:TK_LIBRARY="$client/python/tcl/tk8.6"
           & '.\python\python.exe' -EsBu "$env:GITHUB_WORKSPACE/.github/check_update.py"
           exit $LASTEXITCODE
-      - name: macOS real Tk library, reopen, migration and purge
+      - name: macOS native title editor
         if: runner.os == 'macOS'
         shell: bash
         run: |
