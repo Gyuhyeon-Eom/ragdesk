@@ -183,9 +183,15 @@ def populate(app, spec):
 
 def show_list(app, expected_ids):
     click(app.chat_list_button)
-    app.root.update_idletasks()
     tree = app.chat_list_tree
-    assert app.chat_list_window.winfo_viewable() and tree.winfo_viewable()
+    # Transient windows on Windows map on a native window-message turn, not
+    # necessarily during update_idletasks(). Wait for the real mapped table.
+    until = time.monotonic() + 5
+    while not (app.chat_list_window.winfo_viewable() and tree.winfo_viewable()):
+        if time.monotonic() >= until:
+            raise AssertionError('Conversation list failed to map')
+        app.root.update()
+        time.sleep(.01)
     assert tuple(tree.cget('columns')) == ('title', 'updated')
     assert set(tree.get_children()) == set(expected_ids)
     titles = [str(tree.set(identifier, 'title')) for identifier in expected_ids]
