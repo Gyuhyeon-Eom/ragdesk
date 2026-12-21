@@ -51,9 +51,7 @@ jobs:
           touch "$s/folder-prompt-seen" "$s/models"
           printf 0 > "$s/app-updates/enabled"
           chmod 600 "$s/app-updates/enabled"
-          swiftc "$GITHUB_WORKSPACE/.github/launch.swift" -o "$RUNNER_TEMP/check-launch"
-          "$RUNNER_TEMP/check-launch" "$app" "$h"
-          echo 'PASS: native LaunchServices opened the bundle and mapped its own window (private QA, not Gatekeeper approval)'
+          python3 "$GITHUB_WORKSPACE/.github/check_launch.py" "$app" "$h"
       - name: macOS native chat search
         if: runner.os == 'macOS'
         shell: bash
