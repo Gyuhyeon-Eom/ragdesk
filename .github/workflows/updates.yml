@@ -1,7 +1,8 @@
-name: Ordinary close and reopen on signed native desktops
+name: Signed v4.20 conversation library and legacy migration
 on:
   push:
-    branches: [qa/local-chat-419]
+    branches: [qa/chat-library-420]
+  workflow_dispatch:
 permissions: {}
 jobs:
   update:
@@ -10,38 +11,38 @@ jobs:
       matrix:
         os: [macos-26, macos-15-intel, windows-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 14
+    timeout-minutes: 25
     permissions:
       contents: write # Download unpublished draft artifacts into the disposable runner.
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Download signed desktop
+      - name: Download signed v4.20 desktop and manifest
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
           $asset = if ($IsWindows) { 'local-rag-windows-x64.zip' } elseif ($env:RUNNER_ARCH -eq 'ARM64') { 'local-rag-macos-arm64.zip' } else { 'local-rag-macos-x86_64.zip' }
-          gh release download v4.19 -R $env:GITHUB_REPOSITORY -p $asset -p 'ragdesk-update.json' -D $env:RUNNER_TEMP
+          gh release download v4.20 -R $env:GITHUB_REPOSITORY -p $asset -p 'ragdesk-update.json' -D $env:RUNNER_TEMP
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $base="$env:RUNNER_TEMP/이전 앱"
+          $base="$env:RUNNER_TEMP/검증 앱"
           New-Item -ItemType Directory -Path $base | Out-Null
           if ($IsWindows) { Expand-Archive "$env:RUNNER_TEMP/$asset" $base } else { ditto -xk "$env:RUNNER_TEMP/$asset" $base }
-      - name: Windows x64 GUI and next launch
+      - name: Windows x64 real Tk library, reopen, migration and purge
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $client="$env:RUNNER_TEMP/이전 앱/Local RAG Client"; Set-Location $client
+          $client="$env:RUNNER_TEMP/검증 앱/Local RAG Client"; Set-Location $client
           $env:TCL_LIBRARY="$client/python/tcl/tcl8.6"; $env:TK_LIBRARY="$client/python/tcl/tk8.6"
           & '.\python\python.exe' -EsBu "$env:GITHUB_WORKSPACE/.github/check_update.py"
           exit $LASTEXITCODE
-      - name: macOS GUI and next launch
+      - name: macOS real Tk library, reopen, migration and purge
         if: runner.os == 'macOS'
         shell: bash
         run: |
           set -euo pipefail
-          cd "$RUNNER_TEMP/이전 앱/Local RAG Client.app/Contents/Resources"
+          cd "$RUNNER_TEMP/검증 앱/Local RAG Client.app/Contents/Resources"
           export TCL_LIBRARY="$PWD/python/lib/tcl9.0" TK_LIBRARY="$PWD/python/lib/tk9.0"
           python/bin/python3.13 -EsBu "$GITHUB_WORKSPACE/.github/check_update.py"
