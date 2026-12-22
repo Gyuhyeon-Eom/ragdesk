@@ -114,7 +114,7 @@ function showSearch(question = $('question').value) {
     if (!hits.length) panel.append(element('p', '관련 문서를 찾지 못했습니다. 문서를 선택하거나 질문의 단어를 바꿔 보세요.', 'hint'));
     for (const hit of hits) {
       const row = element('article', undefined, 'search-hit');
-      row.append(element('p', hit.text), button(`${hit.source.label} · ${hit.source.location} · 원문 열기 ↗`, () => openLocalSource(hit.source, ''))); panel.append(row);
+      row.append(element('p', hit.text), button(`${hit.source.label} · ${hit.source.location} · 원문 열기 ↗`, () => openLocalSource(hit.source, hit.text))); panel.append(row);
     }
   } catch (cause) { failure(cause); }
 }
