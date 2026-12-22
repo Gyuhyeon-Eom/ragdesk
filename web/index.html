@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://copying-candle-throat-vintage.trycloudflare.com; worker-src 'self' blob:; img-src 'self' data: blob:; font-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>TD · 내 문서와 대화</title>
+  <link rel="icon" href="./td.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./ui.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="문서와 대화 목록">
+      <a class="brand" href="./" aria-label="TD 시작"><img src="./td.svg" width="35" height="35" alt="TD"><span>내 문서와 대화<small>브라우저에서, 가볍게</small></span></a>
+      <button id="new-chat" class="primary new-chat" type="button">＋ 새 대화</button>
+      <section class="library-section" aria-labelledby="library-title">
+        <div class="section-heading"><h2 id="library-title">내 문서</h2><span id="file-count">0개</span></div>
+        <div class="button-row"><button id="add-folder" type="button">폴더 선택</button><button id="add-files" type="button">파일 선택</button></div>
+        <input id="file-input" type="file" accept=".txt,.md,.pdf,text/plain,text/markdown,application/pdf" multiple hidden>
+        <div class="button-row subtle-row"><button id="refresh-library" type="button">새로고침</button><button id="clear-library" type="button">연결 해제</button></div>
+        <p id="library-status" class="status-text" role="status"></p>
+        <p class="hint">문서는 이 탭에서만 읽습니다. 새로 열면 다시 선택하세요. Safari에서는 변경된 파일·폴더를 다시 선택해야 합니다.</p>
+        <button id="add-example" class="example-button" type="button">가상 회의록으로 시작하기 ↗</button>
+      </section>
+      <section class="threads-section" aria-labelledby="threads-title">
+        <div class="section-heading"><h2 id="threads-title">대화</h2><span id="thread-count"></span></div>
+        <label class="sr-only" for="thread-search">대화 제목·내용 검색</label>
+        <input id="thread-search" type="search" placeholder="제목·내용 검색" autocomplete="off">
+        <div id="thread-list" class="thread-list"></div>
+      </section>
+      <section class="storage-section" aria-label="이 브라우저 저장 설정">
+        <label class="switch-label"><input id="save-chats" type="checkbox"> 이 브라우저에 대화 저장</label>
+        <p class="hint">선택하면 모든 대화·초안·인용 발췌문과 출처 이름이 이 브라우저에 저장됩니다(최대 2 MB·80개). 파일 원본은 저장하지 않습니다. 다른 Mac·브라우저로 동기화되지 않으며, 공용 기기에서는 켜지 마세요.</p>
+        <p id="storage-status" class="status-text" role="status"></p>
+        <div class="button-row"><button id="retry-save" type="button" hidden>저장 다시 시도</button><button id="clear-saved" type="button" hidden>저장본 지우기</button></div>
+      </section>
+    </aside>
+    <main class="workspace">
+      <header class="topbar"><div><span class="eyebrow">YOUR PRIVATE WORKSPACE</span><h1 id="chat-title">새 대화</h1></div><span class="local-pill">문서 검색은 로컬</span></header>
+      <div id="notice" class="notice" role="status" hidden></div>
+      <section id="conversation" class="conversation" aria-label="대화 내용" aria-live="polite"></section>
+      <section id="search-results" class="search-results" aria-label="로컬 문서 검색 결과" hidden></section>
+      <footer class="composer-area">
+        <form id="question-form">
+          <label class="sr-only" for="question">문서에 물어볼 질문</label>
+          <textarea id="question" rows="3" maxlength="6000" placeholder="내 문서에서 궁금한 것을 물어보세요." spellcheck="false"></textarea>
+          <div class="composer-actions"><span id="draft-status" class="hint">초안은 이 탭에만</span><div><button id="local-search" type="button">문서만 검색</button><button id="prepare-send" class="primary" type="submit">답변 준비 ↗</button><button id="cancel-request" type="button" hidden>요청 중단</button></div></div>
+        </form>
+        <p class="privacy-note">검색은 전송 없이 · 답변은 전송할 질문과 발췌문을 직접 확인한 뒤에만</p>
+      </footer>
+    </main>
+  </div>
+  <dialog id="send-dialog" aria-labelledby="send-title">
+    <div class="dialog-heading"><h2 id="send-title">보내기 전에 확인하세요</h2><button id="close-preview" class="icon-button" type="button" aria-label="전송 미리보기 닫기">×</button></div>
+    <p class="dialog-intro">아래 질문과 체크한 발췌문만 Cloudflare를 거쳐 Mac mini 답변 서버로 전송합니다. 서버 운영자가 내용을 처리할 수 있습니다. 문서 이름·경로·이전 대화는 보내지 않습니다.</p>
+    <p class="hint">민감한 내용이나 비밀이 있다면 취소하세요. 서버가 응답하지 않으면 답변을 만들지 않습니다. 이전 대화에 의존하는 질문은 필요한 맥락을 질문에 직접 적어 주세요.</p>
+    <h3>실제로 전송할 질문</h3><pre id="preview-question"></pre>
+    <h3>실제로 전송할 발췌문 <span class="hint">최대 3개</span></h3><div id="preview-excerpts"></div>
+    <p id="preview-error" class="error-text" role="alert"></p>
+    <div class="dialog-actions"><button id="cancel-preview" type="button">취소 · 질문 수정</button><button id="confirm-send" class="primary" type="button">확인한 내용만 전송</button></div>
+  </dialog>
+  <dialog id="source-dialog" class="source-dialog" aria-labelledby="source-title">
+    <div class="dialog-heading"><h2 id="source-title">로컬 원문</h2><button id="close-source" class="icon-button" type="button" aria-label="원문 닫기">×</button></div>
+    <div id="source-content"></div>
+  </dialog>
+  <dialog id="rename-dialog" aria-labelledby="rename-title">
+    <form id="rename-form"><h2 id="rename-title">대화 이름 바꾸기</h2><label for="rename-input">이름</label><input id="rename-input" maxlength="120" required><p id="rename-error" class="error-text" role="alert"></p><div class="dialog-actions"><button id="cancel-rename" type="button">취소</button><button class="primary" type="submit">이름 저장</button></div></form>
+  </dialog>
+</body>
+</html>
