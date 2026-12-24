@@ -34,24 +34,21 @@
 <article id="apps" class="download-card" aria-labelledby="apps-title">
 <p class="card-kind">문서를 사용하는 분</p><h3 id="apps-title">사용자 앱</h3>
 <p class="card-description"><strong>Mac 다운로드 안내:</strong> Apple 메뉴 → ‘이 Mac에 관하여’에서 칩을 확인하세요. M 시리즈는 Apple Silicon용, Intel 프로세서는 Intel용 사용자 앱을 받으세요.</p>
-<details id="mac-zip-help"><summary>Mac에서 4.24 앱이 ‘손상됨’으로 표시되나요?</summary>
-<p>ZIP을 풀 때 한글 예제 파일 이름이 바뀌면 앱 서명 검사가 실패할 수 있습니다. 경고는 ‘취소’를 누르세요. 보안 설정을 끄거나 기존 앱·문서를 지울 필요가 없습니다.</p>
-<p>터미널에 아래 명령을 한 번에 붙여 넣으세요. 이 Mac용 공식 ZIP을 사용자 응용 프로그램 폴더의 새 디렉터리에 받고, macOS 도구로 압축을 푼 뒤 서명과 Gatekeeper 검사를 통과한 경우에만 엽니다.</p>
-<pre><code>mkdir -p "$HOME/Applications" &amp;&amp;
-dest=$(mktemp -d "$HOME/Applications/RAGDesk-4.24.XXXXXX") &amp;&amp;
-curl -fL "https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.24/local-rag-macos-$(uname -m).zip" -o "$dest/RAGDesk.zip" &amp;&amp;
-ditto -x -k --qtn "$dest/RAGDesk.zip" "$dest" &amp;&amp;
-codesign --verify --strict --deep -R='anchor apple generic and certificate leaf[subject.OU] = "4Q6D38N2W7" and identifier "local.rag.client"' "$dest/Local RAG Client.app" &amp;&amp;
-spctl --assess --type execute "$dest/Local RAG Client.app" &amp;&amp;
-open -n "$dest/Local RAG Client.app"</code></pre>
+<details id="mac-zip-help"><summary>Mac 설치 방법</summary>
+<ol>
+<li>Finder에서 내려받은 ZIP 파일을 더블 클릭해 압축을 푸세요.</li>
+<li>압축을 푼 앱을 ‘응용 프로그램’ 폴더로 옮기세요.</li>
+<li>‘응용 프로그램’ 폴더에서 앱을 더블 클릭해 실행하세요.</li>
+</ol>
+<p>처음 실행할 때 macOS가 인터넷에서 다운로드한 앱을 열지 물으면 앱 이름을 확인하고 ‘열기’를 누르세요. 터미널 명령이나 보안 설정 변경은 필요하지 않습니다.</p>
 </details>
 <p class="card-description">문서가 있는 Mac(macOS 13.3 이상, Intel은 AVX2/FMA/F16C 필요) 또는 Windows 10(1903 이상)·11 x64에 맞는 앱을 받으세요. ZIP을 모두 푼 뒤 실행하세요. Windows에서는 PDF 도구의 경로 길이 제한이 있으므로 <code>C:\Ragdesk</code>처럼 짧은 위치에 압축을 풀어 주세요. 한글과 공백은 사용할 수 있습니다. 모델 실행용 DLL 오류가 발생한 경우에만 Microsoft의 <a href="https://aka.ms/vc14/vc_redist.x64.exe" rel="noreferrer">Visual C++ v14 x64 재배포 패키지</a>를 확인하세요.</p>
-<ul class="artifact-list"><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.24/local-rag-windows-x64.zip"><span><span class="artifact-name">사용자 앱 · Windows x64</span><span class="artifact-meta">ZIP · 4.24</span></span><span class="artifact-action">다운로드</span></a></li><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.24/local-rag-macos-arm64.zip"><span><span class="artifact-name">사용자 앱 · Mac (Apple Silicon)</span><span class="artifact-meta">ZIP · 4.24</span></span><span class="artifact-action">다운로드</span></a></li><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.24/local-rag-macos-x86_64.zip"><span><span class="artifact-name">사용자 앱 · Mac (Intel)</span><span class="artifact-meta">ZIP · 4.24</span></span><span class="artifact-action">다운로드</span></a></li></ul>
+<ul class="artifact-list"><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.25/local-rag-windows-x64.zip"><span><span class="artifact-name">사용자 앱 · Windows x64</span><span class="artifact-meta">ZIP · 4.25</span></span><span class="artifact-action">다운로드</span></a></li><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.25/local-rag-macos-arm64.zip"><span><span class="artifact-name">사용자 앱 · Mac (Apple Silicon)</span><span class="artifact-meta">ZIP · 4.25</span></span><span class="artifact-action">다운로드</span></a></li><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.25/local-rag-macos-x86_64.zip"><span><span class="artifact-name">사용자 앱 · Mac (Intel)</span><span class="artifact-meta">ZIP · 4.25</span></span><span class="artifact-action">다운로드</span></a></li></ul>
 </article>
 <article id="model-host" class="download-card" aria-labelledby="host-title">
 <p class="card-kind">기존 원격 서비스 운영자 전용</p><h3 id="host-title">기존 모델 서버 관리 앱</h3>
 <p class="card-description">이전 버전의 원격 추론을 관리하는 별도 도구입니다. 사용자 PC에는 설치하지 마세요.</p>
-<ul class="artifact-list"><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.24/rag-server-macos-arm64.zip"><span><span class="artifact-name">모델 서버 · Mac mini (Apple Silicon)</span><span class="artifact-meta">ZIP · 4.24</span></span><span class="artifact-action">다운로드</span></a></li><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.24/rag-server-macos-x86_64.zip"><span><span class="artifact-name">모델 서버 · Mac mini (Intel)</span><span class="artifact-meta">ZIP · 4.24</span></span><span class="artifact-action">다운로드</span></a></li></ul>
+<ul class="artifact-list"><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.25/rag-server-macos-arm64.zip"><span><span class="artifact-name">모델 서버 · Mac mini (Apple Silicon)</span><span class="artifact-meta">ZIP · 4.25</span></span><span class="artifact-action">다운로드</span></a></li><li><a class="artifact-link" download href="https://github.com/Gyuhyeon-Eom/ragdesk/releases/download/v4.25/rag-server-macos-x86_64.zip"><span><span class="artifact-name">모델 서버 · Mac mini (Intel)</span><span class="artifact-meta">ZIP · 4.25</span></span><span class="artifact-action">다운로드</span></a></li></ul>
 </article>
 </div>
 <div class="distribution-note"><span class="note-label">설치 전 확인</span><p>ZIP을 모두 푼 뒤 앱을 실행하세요. macOS 보안 설정을 변경할 필요는 없습니다. 조직에서 관리하는 Mac은 해당 조직의 설치 정책을 따르세요.</p></div>
